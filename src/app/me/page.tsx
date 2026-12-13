@@ -6,6 +6,7 @@ import { currentUser } from "@/lib/auth";
 import { read } from "@/lib/store";
 import { fmtIst, fmtRupees, nowMs } from "@/lib/time";
 import { logoutAction } from "@/app/actions/auth";
+import { ChangeRequest } from "./change-request";
 
 export const metadata = { title: "My consultations" };
 
@@ -69,6 +70,12 @@ async function MeInner({ searchParams }: { searchParams: PageProps<"/me">["searc
                 ) : (
                   <p className="text-sm text-muted">Your joining link will appear here before the session.</p>
                 )
+              )}
+              {b.status === "paid" && upcoming && (
+                <div className="flex flex-wrap items-center gap-4">
+                  <a href={`/api/ics/${b.id}`} className="text-sm text-saffron">Add to calendar</a>
+                  <ChangeRequest id={b.id} pending={b.changeRequest?.kind} />
+                </div>
               )}
             </div>
           );

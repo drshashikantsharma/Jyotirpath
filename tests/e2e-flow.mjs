@@ -59,6 +59,11 @@ log("forged payment rejected:", forged.includes("could not be verified"));
 const pay = await argsAction("confirmPayment", `/pay/booking/${bookingId}`, ["booking", bookingId, "pay_test_1", ""]);
 log("test payment ok:", pay.includes('"ok":true'));
 
+const ics = await fetch(`${BASE}/api/ics/${bookingId}`, { headers: { Cookie: cookie } });
+log("calendar file:", ics.status === 200 && (await ics.text()).includes("BEGIN:VEVENT"));
+const cr = await stateAction("requestChange", "/me", {}, { id: bookingId, kind: "reschedule", message: "Evening please" });
+log("change request accepted:", cr.body.includes('"done":true'));
+log("birth details prefilled on /book:", (await page("/book")).includes("Test Client"));
 const q = await stateAction("createQuestion", "/ask", {}, { ...birth, question: "Will 2027 be good for a job change?" });
 const qId = q.redirect.split(";")[0].split("/").pop();
 await argsAction("confirmPayment", `/pay/question/${qId}`, ["question", qId, "pay_test_2", ""]);
@@ -71,6 +76,10 @@ const adminHtml = await page("/admin?tab=questions");
 log("admin sees question:", adminHtml.includes("job change"));
 log("answer status:", await formAction("answerQuestion", "/admin", { id: qId, answer: "Yes, Jupiter transit favours change from May." }));
 log("profile save status:", await formAction("saveProfile", "/admin", { astrologerName: "Pt. Test Sharma", astrologerBio: "Bio", languages: "Hindi", experienceYears: "12", meetingLink: "https://meet.google.com/abc", questionPrice: "601", questionSlaHours: "24" }));
+log("admin sees change request:", /reschedule(<!-- -->)? requested/.test(await page("/admin")));
+log("rashifal publish status:", await formAction("saveRashifal", "/admin", { weekOf: "2026-12-14", ...Object.fromEntries(Array.from({ length: 12 }, (_, i) => [`sign${i}`, i === 0 ? "Aries: steady week for savings." : ""])) }));
+const rf = await page("/rashifal");
+log("rashifal shows note and 12 signs:", rf.includes("steady week for savings"), (rf.match(/Moon in (<!-- -->)?\d/g) ?? []).length >= 12);
 const home = await page("/");
 log("home shows new name & price:", home.includes("Pt. Test Sharma"), home.includes("₹601"));
 

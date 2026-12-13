@@ -3,6 +3,8 @@ import { connection } from "next/server";
 import { redirect } from "next/navigation";
 import { currentUser } from "@/lib/auth";
 import { getSettings } from "@/components/settings";
+import { read } from "@/lib/store";
+import { lastBirth } from "@/lib/birth-defaults";
 import { bookableDates } from "@/lib/slots";
 import { BookingForm } from "./booking-form";
 
@@ -21,7 +23,9 @@ export default function BookPage(props: PageProps<"/book">) {
 
 async function BookInner({ searchParams }: { searchParams: PageProps<"/book">["searchParams"] }) {
   await connection();
-  if (!(await currentUser())) redirect("/login?next=/book");
+  const user = await currentUser();
+  if (!user) redirect("/login?next=/book");
+  const defaults = lastBirth(await read(), user.id);
   const s = await getSettings();
   const { service } = await searchParams;
   const services = s.services.filter((x) => x.active);
@@ -30,6 +34,7 @@ async function BookInner({ searchParams }: { searchParams: PageProps<"/book">["s
     <BookingForm
       services={services}
       dates={bookableDates(s)}
+      defaults={defaults}
       initialService={typeof service === "string" && services.some((x) => x.id === service) ? service : services[0].id}
     />
   );

@@ -5,7 +5,8 @@ import { notFound, redirect } from "next/navigation";
 import { currentUser, isAdmin } from "@/lib/auth";
 import { read } from "@/lib/store";
 import { fmtIst, fmtRupees, nowMs } from "@/lib/time";
-import { answerQuestion, saveAvailability, saveProfile, saveServices, updateBooking } from "@/app/actions/admin";
+import { answerQuestion, saveAvailability, saveProfile, saveRashifal, saveServices, updateBooking } from "@/app/actions/admin";
+import { SIGNS } from "@/lib/astro/constants";
 import type { Booking, DB, Question } from "@/lib/types";
 import { birthQuery } from "@/lib/astro/parse";
 
@@ -16,6 +17,7 @@ const TABS = [
   ["questions", "Questions"],
   ["profile", "Profile & fees"],
   ["schedule", "Schedule"],
+  ["rashifal", "Rashifal"],
 ] as const;
 type Tab = (typeof TABS)[number][0];
 
@@ -57,6 +59,7 @@ async function AdminInner({ searchParams }: { searchParams: PageProps<"/admin">[
       {tab === "questions" && <Questions db={db} />}
       {tab === "profile" && <Profile db={db} />}
       {tab === "schedule" && <Schedule db={db} />}
+      {tab === "rashifal" && <Rashifal db={db} />}
     </div>
   );
 }
@@ -91,12 +94,20 @@ function Bookings({ db }: { db: DB }) {
           <span className="font-medium">{fmtIst(b.startUtc, { weekday: "short", day: "numeric", month: "short", hour: "numeric", minute: "2-digit" })}</span>
           <span className="text-muted"> · {b.serviceTitle} · {b.birth.name}</span>
         </span>
-        <span className="text-xs text-muted">{b.status}</span>
+        <span className="text-xs text-muted">
+          {b.changeRequest && <span className="mr-2 rounded-full bg-amber-100 px-2 py-0.5 text-amber-800">{b.changeRequest.kind} requested</span>}
+          {b.status}
+        </span>
       </summary>
       <div className="mt-4 space-y-3">
         <Birth b={b.birth} />
         <p className="text-sm">Phone: <a className="text-saffron" href={`tel:${phone(b.userId)}`}>{phone(b.userId)}</a> · Paid {fmtRupees(b.pricePaise)} · {b.paymentId}</p>
         {b.concern && <p className="whitespace-pre-wrap rounded-lg bg-paper p-3 text-sm">{b.concern}</p>}
+        {b.changeRequest && (
+          <p className="rounded-lg bg-amber-50 p-3 text-sm text-amber-900">
+            Client asked to <b>{b.changeRequest.kind}</b> on {fmtIst(b.changeRequest.at)}: {b.changeRequest.message || "(no message)"}. Call them, then update the status or notes. Refunds are issued from the Razorpay dashboard.
+          </p>
+        )}
         <form action={updateBooking} className="grid gap-3 sm:grid-cols-2">
           <input type="hidden" name="id" value={b.id} />
           <div>
@@ -253,6 +264,32 @@ function Schedule({ db }: { db: DB }) {
         <div><label className="label">Book ahead (days)</label><input className="input" type="number" name="bookingHorizonDays" defaultValue={s.bookingHorizonDays} /></div>
       </div>
       <button className="btn">Save schedule</button>
+    </form>
+  );
+}
+
+function Rashifal({ db }: { db: DB }) {
+  const r = db.rashifal;
+  // Default to this week's Monday (IST)
+  const today = new Date(nowMs() + 330 * 60_000);
+  const monday = new Date(today.getTime() - ((today.getUTCDay() + 6) % 7) * 86_400_000).toISOString().slice(0, 10);
+  return (
+    <form action={saveRashifal} className="card space-y-4">
+      <h2 className="h2">Weekly rashifal</h2>
+      <p className="text-sm text-muted">Shown under each sign on the Rashifal page next to the automatic daily Moon guidance. Leave a sign empty to show only the daily line.</p>
+      <div className="max-w-xs">
+        <label className="label">Week starting</label>
+        <input className="input" type="date" name="weekOf" defaultValue={r?.weekOf ?? monday} required />
+      </div>
+      <div className="grid gap-4 sm:grid-cols-2">
+        {SIGNS.map((s, i) => (
+          <div key={s}>
+            <label className="label">{s}</label>
+            <textarea className="input min-h-24" name={`sign${i}`} maxLength={1500} defaultValue={r?.texts[i] ?? ""} />
+          </div>
+        ))}
+      </div>
+      <button className="btn">Publish weekly rashifal</button>
     </form>
   );
 }

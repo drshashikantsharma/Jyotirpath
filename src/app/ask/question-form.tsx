@@ -3,12 +3,12 @@ import { useActionState } from "react";
 import { createQuestion, type FormState } from "@/app/actions/consult";
 import { BirthFields } from "@/components/birth-fields";
 
-export function QuestionForm({ price }: { price: string }) {
+export function QuestionForm({ price, defaults }: { price: string; defaults?: Record<string, string> }) {
   const [state, action, pending] = useActionState<FormState, FormData>(createQuestion, {});
   return (
     <form action={action} className="space-y-6">
       <section className="card space-y-4">
-        <BirthFields />
+        <BirthFields defaults={defaults} />
       </section>
       <section className="card">
         <label className="label" htmlFor="question">Your question</label>

@@ -65,6 +65,7 @@ export type Booking = {
   paymentId?: string;
   meetingLink?: string;
   astrologerNotes?: string;
+  changeRequest?: { kind: "reschedule" | "cancel"; message: string; at: string };
   createdAt: string;
 };
 
@@ -85,7 +86,10 @@ export type Question = {
 
 export type Otp = { phone: string; codeHash: string; expiresAt: string; attempts: number };
 
+export type WeeklyRashifal = { weekOf: string; texts: string[]; updatedAt: string };
+
 export type DB = {
+  rashifal?: WeeklyRashifal;
   settings: Settings;
   users: User[];
   bookings: Booking[];

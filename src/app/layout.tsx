@@ -20,9 +20,10 @@ export const viewport: Viewport = { themeColor: "#2e2a5c" };
 const nav = [
   { href: "/kundli", label: "Kundli" },
   { href: "/matching", label: "Matching" },
-  { href: "/panchang", label: "Panchang" },
+  { href: "/rashifal", label: "Rashifal" },
   { href: "/book", label: "Book a call" },
 ];
+const moreNav = [{ href: "/panchang", label: "Panchang" }];
 
 export default function RootLayout({ children }: LayoutProps<"/">) {
   return (
@@ -34,7 +35,7 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
               {BRAND.name}
             </Link>
             <nav className="ml-auto flex items-center gap-4 text-sm">
-              {nav.map((n) => (
+              {[...nav, ...moreNav].map((n) => (
                 <Link key={n.href} href={n.href} className="hidden text-muted hover:text-ink sm:inline">
                   {n.label}
                 </Link>
@@ -46,7 +47,14 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
           </div>
         </header>
         <main className="mx-auto w-full max-w-5xl flex-1 px-4 py-8">{children}</main>
-        <footer className="border-t border-line py-6 text-center text-xs text-muted">
+        <nav className="fixed inset-x-0 bottom-0 z-20 grid grid-cols-5 border-t border-line bg-card text-center text-xs sm:hidden">
+          {[{ href: "/", label: "Home" }, ...nav].map((n) => (
+            <Link key={n.href} href={n.href} className="px-1 py-3 text-muted active:text-saffron">
+              {n.label.replace("Book a call", "Book")}
+            </Link>
+          ))}
+        </nav>
+        <footer className="border-t border-line pb-20 pt-6 text-center text-xs text-muted sm:pb-6">
           Astrology offers guidance, not certainty. Not a substitute for medical, legal or financial advice.
         </footer>
       </body>

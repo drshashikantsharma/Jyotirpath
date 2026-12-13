@@ -14,8 +14,12 @@ Vedic astrology web app built around **one astrologer**: clients book fixed-pric
 - **Panchang** (`/panchang`): tithi, nakshatra, yoga, karana with end times, sunrise/sunset, Rahu kaal, Yamaganda, Gulika, Abhijit for any place and date.
 - **Birth place search**: ~135k towns (GeoNames via `all-the-cities`), timezone by coordinates, historical offsets (e.g. India's 1942–45 war time) from the runtime tz database. Admin can open each client's kundli from their booking.
 
+- **Rashifal** (`/rashifal`): daily guidance per Moon sign from the Moon's current transit (computed), plus the astrologer's weekly note per sign (Admin → Rashifal).
+- **Client extras**: birth details prefilled from the last order, "Add to calendar" (.ics with a 30-minute alarm), reschedule/cancel requests that show up flagged in admin.
+- Mobile bottom navigation; installable as a PWA.
+
 ## Not built yet
-Rashifal/horoscopes, Hindi UI, email/WhatsApp reminders, refunds via Razorpay API (marked manually for now).
+Hindi UI, SMS/WhatsApp reminders (needs a provider), refunds via Razorpay API (issued from the Razorpay dashboard for now), Postgres storage.
 
 ## Run
 ```bash

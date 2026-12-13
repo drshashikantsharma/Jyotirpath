@@ -142,3 +142,18 @@ export async function confirmPayment(
     return { ok: true };
   });
 }
+
+export async function requestChange(_: FormState, form: FormData): Promise<FormState & { done?: boolean }> {
+  const user = await currentUser();
+  if (!user) return { error: "Please log in again." };
+  const id = String(form.get("id") ?? "");
+  const kind = form.get("kind") === "cancel" ? "cancel" : "reschedule";
+  const message = String(form.get("message") ?? "").trim().slice(0, 500);
+  return write((db) => {
+    const b = db.bookings.find((x) => x.id === id && x.userId === user.id);
+    if (!b || b.status !== "paid") return { error: "This booking can't be changed." };
+    if (new Date(b.startUtc).getTime() < Date.now()) return { error: "This session has already started." };
+    b.changeRequest = { kind, message, at: new Date().toISOString() };
+    return { done: true };
+  });
+}

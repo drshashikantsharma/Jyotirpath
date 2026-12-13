@@ -3,6 +3,8 @@ import { connection } from "next/server";
 import { redirect } from "next/navigation";
 import { currentUser } from "@/lib/auth";
 import { getSettings } from "@/components/settings";
+import { read } from "@/lib/store";
+import { lastBirth } from "@/lib/birth-defaults";
 import { fmtRupees } from "@/lib/time";
 import { QuestionForm } from "./question-form";
 
@@ -21,7 +23,9 @@ export default function AskPage() {
 
 async function AskInner() {
   await connection();
-  if (!(await currentUser())) redirect("/login?next=/ask");
+  const user = await currentUser();
+  if (!user) redirect("/login?next=/ask");
+  const defaults = lastBirth(await read(), user.id);
   const s = await getSettings();
   return (
     <>
@@ -29,7 +33,7 @@ async function AskInner() {
         {s.astrologerName} reads your chart and writes back within {s.questionSlaHours} hours. One clear question per order. Fee:{" "}
         {fmtRupees(s.questionPricePaise)}.
       </p>
-      <QuestionForm price={fmtRupees(s.questionPricePaise)} />
+      <QuestionForm price={fmtRupees(s.questionPricePaise)} defaults={defaults} />
     </>
   );
 }

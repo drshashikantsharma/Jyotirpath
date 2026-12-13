@@ -111,3 +111,14 @@ export async function updateBooking(form: FormData) {
   });
   revalidatePath("/admin");
 }
+
+export async function saveRashifal(form: FormData) {
+  await guard();
+  const weekOf = String(form.get("weekOf") ?? "");
+  if (!/^\d{4}-\d{2}-\d{2}$/.test(weekOf)) return;
+  const texts = Array.from({ length: 12 }, (_, i) => String(form.get(`sign${i}`) ?? "").trim().slice(0, 1500));
+  await write((db) => {
+    db.rashifal = { weekOf, texts, updatedAt: new Date().toISOString() };
+  });
+  revalidatePath("/rashifal");
+}

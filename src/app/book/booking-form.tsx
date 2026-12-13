@@ -9,7 +9,7 @@ const rupees = (p: number) => `₹${(p / 100).toLocaleString("en-IN")}`;
 const ist = (iso: string, o: Intl.DateTimeFormatOptions) => new Intl.DateTimeFormat("en-IN", { timeZone: "Asia/Kolkata", ...o }).format(new Date(iso));
 const dayLabel = (d: string) => ist(`${d}T06:30:00Z`, { weekday: "short", day: "numeric", month: "short" });
 
-export function BookingForm({ services, dates, initialService }: { services: Service[]; dates: string[]; initialService: string }) {
+export function BookingForm({ services, dates, initialService, defaults }: { services: Service[]; dates: string[]; initialService: string; defaults?: Record<string, string> }) {
   const [serviceId, setServiceId] = useState(initialService);
   const [date, setDate] = useState(dates[0] ?? "");
   const [slots, setSlots] = useState<Slot[] | null>(null);
@@ -86,7 +86,7 @@ export function BookingForm({ services, dates, initialService }: { services: Ser
       </section>
 
       <section className="card space-y-4">
-        <BirthFields />
+        <BirthFields defaults={defaults} />
         <div>
           <label className="label" htmlFor="concern">What would you like to discuss?</label>
           <textarea className="input min-h-24" id="concern" name="concern" maxLength={1000} placeholder="Career change, marriage timing, health…" />
