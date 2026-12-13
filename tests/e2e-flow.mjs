@@ -64,6 +64,14 @@ log("calendar file:", ics.status === 200 && (await ics.text()).includes("BEGIN:V
 const cr = await stateAction("requestChange", "/me", {}, { id: bookingId, kind: "reschedule", message: "Evening please" });
 log("change request accepted:", cr.body.includes('"done":true'));
 log("birth details prefilled on /book:", (await page("/book")).includes("Test Client"));
+{
+  const saved = cookie;
+  cookie = `${saved}; jd_lang=hi`;
+  const hiErr = await stateAction("createBooking", "/book", {}, { ...birth, serviceId: "call-30", startUtc: "" });
+  log("Hindi validation message:", hiErr.body.includes("कृपया समय चुनें"));
+  log("Hindi account page:", (await page("/me")).includes("मेरे परामर्श"));
+  cookie = saved;
+}
 const q = await stateAction("createQuestion", "/ask", {}, { ...birth, question: "Will 2027 be good for a job change?" });
 const qId = q.redirect.split(";")[0].split("/").pop();
 await argsAction("confirmPayment", `/pay/question/${qId}`, ["question", qId, "pay_test_2", ""]);

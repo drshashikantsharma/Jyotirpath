@@ -202,6 +202,7 @@ function Profile({ db }: { db: DB }) {
         <div><label className="label">Name</label><input className="input" name="astrologerName" defaultValue={s.astrologerName} required /></div>
         <div><label className="label">Photo URL</label><input className="input" name="astrologerPhotoUrl" defaultValue={s.astrologerPhotoUrl} placeholder="https://…" /></div>
         <div className="sm:col-span-2"><label className="label">Bio</label><textarea className="input min-h-24" name="astrologerBio" defaultValue={s.astrologerBio} /></div>
+        <div className="sm:col-span-2"><label className="label">Bio in Hindi (optional, shown to Hindi visitors)</label><textarea className="input min-h-24" name="astrologerBioHi" lang="hi" defaultValue={s.astrologerBioHi ?? ""} /></div>
         <div><label className="label">Languages</label><input className="input" name="languages" defaultValue={s.languages} /></div>
         <div><label className="label">Years of experience</label><input className="input" type="number" min={0} name="experienceYears" defaultValue={s.experienceYears} /></div>
         <div className="sm:col-span-2"><label className="label">Default meeting link for calls</label><input className="input" name="meetingLink" defaultValue={s.meetingLink} placeholder="https://meet.google.com/…" /></div>
@@ -215,7 +216,7 @@ function Profile({ db }: { db: DB }) {
         {s.services.map((svc) => (
           <div key={svc.id} className="grid items-end gap-2 sm:grid-cols-[2fr_1fr_1fr_1fr_auto]">
             <input type="hidden" name="id" value={svc.id} />
-            <div><label className="label">Title</label><input className="input" name="title" defaultValue={svc.title} /></div>
+            <div><label className="label">Title</label><input className="input" name="title" defaultValue={svc.title} /><input className="input mt-1" name="titleHi" lang="hi" placeholder="Hindi title (optional)" defaultValue={svc.titleHi ?? ""} /></div>
             <div><label className="label">Minutes</label><input className="input" type="number" name="minutes" defaultValue={svc.minutes} /></div>
             <div><label className="label">Fee (₹)</label><input className="input" type="number" name="price" defaultValue={svc.pricePaise / 100} /></div>
             <div><label className="label">Type</label><select className="input" name="kind" defaultValue={svc.kind}><option value="call">call</option><option value="chat">chat</option></select></div>

@@ -1,4 +1,4 @@
-import { NAKSHATRAS, SIGN_LORD, nakOf, norm, signOf, type Planet } from "./constants";
+import { NAKSHATRAS, SIGNS, SIGN_LORD, nakOf, norm, signOf, type Planet } from "./constants";
 
 /**
  * Ashtakoota (36-point) matching from the Moon positions of bride and groom.
@@ -86,7 +86,7 @@ const GANA_TABLE = [
 export const nadiOf = (nak: number) => [0, 1, 2, 2, 1, 0][nak % 6];
 const NADI_NAMES = ["Adi", "Madhya", "Antya"];
 
-export type Koota = { name: string; max: number; score: number; bride: string; groom: string; note: string };
+export type Koota = { name: string; max: number; score: number; bride: string; groom: string; note: string; dosha?: [number, number] };
 
 export function ashtakoota(brideMoon: number, groomMoon: number): { kootas: Koota[]; total: number } {
   const bs = signOf(brideMoon), gs = signOf(groomMoon);
@@ -114,15 +114,16 @@ export function ashtakoota(brideMoon: number, groomMoon: number): { kootas: Koot
     { name: "Yoni", max: 4, score: yoni, bride: YONI_NAMES[NAK_YONI[bn]], groom: YONI_NAMES[NAK_YONI[gn]], note: "Physical compatibility" },
     { name: "Graha Maitri", max: 5, score: maitri, bride: SIGN_LORD[bs], groom: SIGN_LORD[gs], note: "Friendship of Moon-sign lords" },
     { name: "Gana", max: 6, score: gana, bride: GANA_NAMES[NAK_GANA[bn]], groom: GANA_NAMES[NAK_GANA[gn]], note: "Nature and temperament" },
-    { name: "Bhakoot", max: 7, score: bhakoot, bride: `Moon sign ${bs + 1}`, groom: `Moon sign ${gs + 1}`, note: badBhakoot ? `Signs are ${dist}/${14 - dist} apart (dosha)` : "Family welfare and prosperity" },
+    { name: "Bhakoot", max: 7, score: bhakoot, bride: SIGNS[bs], groom: SIGNS[gs], note: badBhakoot ? `Signs are ${dist}/${14 - dist} apart (dosha)` : "Family welfare and prosperity", dosha: badBhakoot ? [dist, 14 - dist] : undefined },
     { name: "Nadi", max: 8, score: nadi, bride: NADI_NAMES[nadiOf(bn)], groom: NADI_NAMES[nadiOf(gn)], note: nadi === 0 ? "Same Nadi (Nadi dosha)" : "Health and progeny" },
   ];
   return { kootas, total: kootas.reduce((s, k) => s + k.score, 0) };
 }
 
-export function verdict(total: number): string {
-  if (total < 18) return "Below the traditional minimum of 18. Consult the astrologer before deciding.";
-  if (total < 25) return "Acceptable match. Review doshas and the full charts.";
-  if (total < 33) return "Good match.";
-  return "Excellent match.";
+/** 0 below minimum, 1 acceptable, 2 good, 3 excellent */
+export function verdictLevel(total: number): number {
+  if (total < 18) return 0;
+  if (total < 25) return 1;
+  if (total < 33) return 2;
+  return 3;
 }

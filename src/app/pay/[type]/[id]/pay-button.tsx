@@ -2,6 +2,7 @@
 import { useState } from "react";
 import { useRouter } from "next/navigation";
 import { BRAND } from "@/lib/brand";
+import { dicts, type Locale } from "@/lib/i18n";
 import { confirmPayment } from "@/app/actions/consult";
 
 type RazorpayResponse = { razorpay_payment_id: string; razorpay_order_id: string; razorpay_signature: string };
@@ -31,7 +32,9 @@ export function PayButton(props: {
   live: boolean;
   phone: string;
   name: string;
+  locale: Locale;
 }) {
+  const t = dicts[props.locale].pay;
   const router = useRouter();
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState("");
@@ -40,7 +43,7 @@ export function PayButton(props: {
     const r = await confirmPayment(props.type, props.id, paymentId, signature);
     if (r.ok) router.push(`/me?paid=${props.id}`);
     else {
-      setError(r.error ?? "Payment could not be confirmed. If money was deducted, contact us with your order ID.");
+      setError(r.error ?? t.unconfirmed);
       setBusy(false);
     }
   }
@@ -64,7 +67,7 @@ export function PayButton(props: {
         theme: { color: "#c8661c" },
       });
       rzp.on("payment.failed", () => {
-        setError("Payment failed. You can try again.");
+        setError(t.failed);
         setBusy(false);
       });
       rzp.open();
@@ -77,10 +80,10 @@ export function PayButton(props: {
   return (
     <div className="space-y-2">
       <button className="btn w-full" onClick={pay} disabled={busy}>
-        {busy ? "Processing…" : props.live ? "Pay with UPI / card" : "Simulate payment"}
+        {busy ? t.processing : props.live ? t.payLive : t.simulate}
       </button>
       {error && <p className="text-sm text-red-700">{error}</p>}
-      <p className="text-xs text-muted">Order {props.id}</p>
+      <p className="text-xs text-muted">{t.order} {props.id}</p>
     </div>
   );
 }

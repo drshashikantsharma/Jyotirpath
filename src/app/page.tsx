@@ -2,6 +2,7 @@ import { Suspense } from "react";
 import Link from "next/link";
 import { getSettings } from "@/components/settings";
 import { fmtRupees } from "@/lib/time";
+import { getDict } from "@/lib/i18n/server";
 
 export default function Home() {
   return (
@@ -13,20 +14,22 @@ export default function Home() {
 
 async function HomeContent() {
   const s = await getSettings();
+  const { t, locale } = await getDict();
   const services = s.services.filter((x) => x.active);
+  const bio = (locale === "hi" && s.astrologerBioHi) || s.astrologerBio;
   return (
-    <div className="space-y-12">
+    <div className="space-y-12" lang={locale}>
       <section className="grid items-center gap-8 sm:grid-cols-[1fr_220px]">
         <div className="space-y-4">
-          <p className="text-sm font-medium uppercase tracking-widest text-saffron">Vedic astrology consultations</p>
-          <h1 className="h1">Speak directly with {s.astrologerName}</h1>
-          <p className="max-w-xl text-lg text-muted">{s.astrologerBio}</p>
+          <p className="text-sm font-medium uppercase tracking-widest text-saffron">{t.home.kicker}</p>
+          <h1 className="h1">{t.home.title(s.astrologerName)}</h1>
+          <p className="max-w-xl text-lg text-muted">{bio}</p>
           <p className="text-sm text-muted">
-            {s.experienceYears}+ years · {s.languages}
+            {t.home.years(s.experienceYears, s.languages)}
           </p>
           <div className="flex flex-wrap gap-3 pt-2">
-            <Link href="/book" className="btn">Book a consultation</Link>
-            <Link href="/ask" className="btn-ghost">Ask one question · {fmtRupees(s.questionPricePaise)}</Link>
+            <Link href="/book" className="btn">{t.common.bookConsult}</Link>
+            <Link href="/ask" className="btn-ghost">{t.home.askOne} · {fmtRupees(s.questionPricePaise)}</Link>
           </div>
         </div>
         {s.astrologerPhotoUrl ? (
@@ -40,33 +43,29 @@ async function HomeContent() {
       </section>
 
       <section>
-        <h2 className="h2 mb-4">Consultations</h2>
+        <h2 className="h2 mb-4">{t.home.consultations}</h2>
         <div className="grid gap-4 sm:grid-cols-3">
           {services.map((svc) => (
             <Link key={svc.id} href={`/book?service=${svc.id}`} className="card transition hover:border-saffron">
-              <p className="text-xs uppercase tracking-wide text-muted">{svc.kind === "call" ? "Video / phone call" : "Live chat"}</p>
-              <p className="mt-1 font-medium">{svc.title}</p>
+              <p className="text-xs uppercase tracking-wide text-muted">{svc.kind === "call" ? t.home.call : t.home.chat}</p>
+              <p className="mt-1 font-medium">{(locale === "hi" && svc.titleHi) || svc.title}</p>
               <p className="mt-3 font-display text-2xl text-indigo">{fmtRupees(svc.pricePaise)}</p>
             </Link>
           ))}
           <Link href="/ask" className="card transition hover:border-saffron">
-            <p className="text-xs uppercase tracking-wide text-muted">Written answer</p>
-            <p className="mt-1 font-medium">One question, answered within {s.questionSlaHours} hours</p>
+            <p className="text-xs uppercase tracking-wide text-muted">{t.home.written}</p>
+            <p className="mt-1 font-medium">{t.home.writtenTitle(s.questionSlaHours)}</p>
             <p className="mt-3 font-display text-2xl text-indigo">{fmtRupees(s.questionPricePaise)}</p>
           </Link>
         </div>
       </section>
 
       <section>
-        <h2 className="h2 mb-4">Free tools</h2>
+        <h2 className="h2 mb-4">{t.home.freeTools}</h2>
         <div className="grid gap-4 sm:grid-cols-3">
-          {[
-            ["/kundli", "Free Kundli", "Lagna and Navamsa charts, planets, dasha periods"],
-            ["/matching", "Kundli Matching", "36-point Guna Milan with Mangal dosha check"],
-            ["/panchang", "Panchang", "Tithi, nakshatra, Rahu kaal and muhurat for any place"],
-          ].map(([href, t, d]) => (
+          {t.home.tools.map(([href, title, d]) => (
             <Link key={href} href={href} className="card transition hover:border-saffron">
-              <p className="font-medium text-indigo">{t}</p>
+              <p className="font-medium text-indigo">{title}</p>
               <p className="mt-1 text-sm text-muted">{d}</p>
             </Link>
           ))}
@@ -74,13 +73,9 @@ async function HomeContent() {
       </section>
 
       <section className="card grid gap-6 sm:grid-cols-3">
-        {[
-          ["1. Pick a time", "Choose a slot that suits you. Times are shown in IST."],
-          ["2. Share birth details", "Date, time and place of birth let the chart be prepared before you meet."],
-          ["3. Pay and join", "Pay by UPI or card. Your joining link appears in My consultations."],
-        ].map(([t, d]) => (
-          <div key={t}>
-            <p className="font-medium text-indigo">{t}</p>
+        {t.home.steps.map(([title, d]) => (
+          <div key={title}>
+            <p className="font-medium text-indigo">{title}</p>
             <p className="mt-1 text-sm text-muted">{d}</p>
           </div>
         ))}

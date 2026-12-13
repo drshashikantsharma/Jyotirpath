@@ -17,6 +17,7 @@ export async function saveProfile(form: FormData) {
     const s = db.settings;
     s.astrologerName = String(form.get("astrologerName") ?? s.astrologerName).trim();
     s.astrologerBio = String(form.get("astrologerBio") ?? s.astrologerBio).trim();
+    s.astrologerBioHi = String(form.get("astrologerBioHi") ?? "").trim() || undefined;
     s.astrologerPhotoUrl = String(form.get("astrologerPhotoUrl") ?? "").trim();
     s.languages = String(form.get("languages") ?? s.languages).trim();
     s.experienceYears = Number(form.get("experienceYears") ?? s.experienceYears) || 0;
@@ -33,6 +34,7 @@ export async function saveServices(form: FormData) {
   const services: Service[] = ids.map((id, i) => ({
     id,
     title: String(form.getAll("title")[i]).trim(),
+    titleHi: String(form.getAll("titleHi")[i] ?? "").trim() || undefined,
     minutes: Number(form.getAll("minutes")[i]) || 15,
     pricePaise: rupeesToPaise(form.getAll("price")[i]),
     kind: form.getAll("kind")[i] === "chat" ? "chat" : "call",

@@ -13,6 +13,7 @@ export type ServiceKind = "call" | "chat";
 export type Service = {
   id: string;
   title: string;
+  titleHi?: string;
   minutes: number;
   pricePaise: number;
   kind: ServiceKind;
@@ -25,6 +26,7 @@ export type AvailabilityWindow = { day: number; start: string; end: string };
 export type Settings = {
   astrologerName: string;
   astrologerBio: string;
+  astrologerBioHi?: string;
   astrologerPhotoUrl: string;
   languages: string;
   experienceYears: number;
