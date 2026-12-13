@@ -1,0 +1,34 @@
+import { Suspense } from "react";
+import { redirect } from "next/navigation";
+import { currentUser } from "@/lib/auth";
+import { getSettings } from "@/components/settings";
+import { bookableDates } from "@/lib/slots";
+import { BookingForm } from "./booking-form";
+
+export const metadata = { title: "Book a consultation" };
+
+export default function BookPage(props: PageProps<"/book">) {
+  return (
+    <div className="mx-auto max-w-2xl">
+      <h1 className="h1 mb-6">Book a consultation</h1>
+      <Suspense fallback={<div className="h-96 animate-pulse rounded-2xl bg-line/40" />}>
+        <BookInner searchParams={props.searchParams} />
+      </Suspense>
+    </div>
+  );
+}
+
+async function BookInner({ searchParams }: { searchParams: PageProps<"/book">["searchParams"] }) {
+  if (!(await currentUser())) redirect("/login?next=/book");
+  const s = await getSettings();
+  const { service } = await searchParams;
+  const services = s.services.filter((x) => x.active);
+  if (!services.length) return <p className="card">Bookings are closed right now. Please check back soon.</p>;
+  return (
+    <BookingForm
+      services={services}
+      dates={bookableDates(s)}
+      initialService={typeof service === "string" && services.some((x) => x.id === service) ? service : services[0].id}
+    />
+  );
+}

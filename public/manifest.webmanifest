@@ -1,0 +1,9 @@
+{
+  "name": "Jyotirpath",
+  "short_name": "Jyotirpath",
+  "start_url": "/",
+  "display": "standalone",
+  "background_color": "#fbf8f3",
+  "theme_color": "#2e2a5c",
+  "icons": [{ "src": "/favicon.ico", "sizes": "any", "type": "image/x-icon" }]
+}
