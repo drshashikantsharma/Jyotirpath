@@ -18,8 +18,10 @@ export const metadata: Metadata = {
 export const viewport: Viewport = { themeColor: "#2e2a5c" };
 
 const nav = [
+  { href: "/kundli", label: "Kundli" },
+  { href: "/matching", label: "Matching" },
+  { href: "/panchang", label: "Panchang" },
   { href: "/book", label: "Book a call" },
-  { href: "/ask", label: "Ask a question" },
 ];
 
 export default function RootLayout({ children }: LayoutProps<"/">) {

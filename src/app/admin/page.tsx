@@ -1,4 +1,5 @@
 import { Suspense } from "react";
+import { connection } from "next/server";
 import Link from "next/link";
 import { notFound, redirect } from "next/navigation";
 import { currentUser, isAdmin } from "@/lib/auth";
@@ -6,6 +7,7 @@ import { read } from "@/lib/store";
 import { fmtIst, fmtRupees, nowMs } from "@/lib/time";
 import { answerQuestion, saveAvailability, saveProfile, saveServices, updateBooking } from "@/app/actions/admin";
 import type { Booking, DB, Question } from "@/lib/types";
+import { birthQuery } from "@/lib/astro/parse";
 
 export const metadata = { title: "Admin" };
 
@@ -26,6 +28,7 @@ export default function AdminPage(props: PageProps<"/admin">) {
 }
 
 async function AdminInner({ searchParams }: { searchParams: PageProps<"/admin">["searchParams"] }) {
+  await connection();
   if (!(await currentUser())) redirect("/login?next=/admin");
   if (!(await isAdmin())) notFound();
   const { tab: raw } = await searchParams;
@@ -62,6 +65,12 @@ function Birth({ b }: { b: Booking["birth"] }) {
   return (
     <p className="text-sm text-muted">
       {b.name} · born {b.dob} at {b.tob}, {b.place}
+      {b.tz && (
+        <>
+          {" · "}
+          <Link className="text-saffron" href={`/kundli?${birthQuery(b)}`} target="_blank">Open kundli</Link>
+        </>
+      )}
     </p>
   );
 }

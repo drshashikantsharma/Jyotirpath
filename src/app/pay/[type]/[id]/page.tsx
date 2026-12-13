@@ -1,4 +1,5 @@
 import { Suspense } from "react";
+import { connection } from "next/server";
 import { notFound, redirect } from "next/navigation";
 import { currentUser } from "@/lib/auth";
 import { read } from "@/lib/store";
@@ -22,6 +23,7 @@ export default function PayPage(props: PageProps<"/pay/[type]/[id]">) {
 }
 
 async function PayInner({ params }: { params: PageProps<"/pay/[type]/[id]">["params"] }) {
+  await connection();
   const { type, id } = await params;
   if (type !== "booking" && type !== "question") notFound();
   const user = await currentUser();

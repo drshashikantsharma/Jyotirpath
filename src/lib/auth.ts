@@ -1,5 +1,6 @@
 import "server-only";
 import { cookies } from "next/headers";
+import { connection } from "next/server";
 import { createHash, createHmac, randomInt, timingSafeEqual } from "crypto";
 import { read, write, newId } from "./store";
 import type { User } from "./types";
@@ -98,6 +99,7 @@ export async function verifyOtp(phone: string, code: string): Promise<User | nul
 }
 
 export async function currentUser(): Promise<User | null> {
+  await connection(); // token expiry check reads the clock; keep it at request time
   const id = verifyToken((await cookies()).get(SESSION_COOKIE)?.value);
   if (!id) return null;
   return (await read()).users.find((u) => u.id === id) ?? null;

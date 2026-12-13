@@ -9,8 +9,13 @@ Vedic astrology web app built around **one astrologer**: clients book fixed-pric
 - **Payments**: Razorpay Checkout with server-side signature check, plus a webhook backup. Without keys the app runs in test mode.
 - **Admin** (`/admin`, phones in `ADMIN_PHONES`): bookings with client birth data and notes, question inbox with due times, astrologer profile (name, photo, bio, fees), consultation types, weekly hours and holidays.
 
+- **Free Kundli** (`/kundli`): Lagna (D1) and Navamsa (D9) North Indian charts, planet table with nakshatra/pada/retrograde, Vimshottari maha and antar dasha, Mangal dosha. Lahiri ayanamsa, whole-sign houses, mean nodes, Swiss Ephemeris (Moshier mode, no data files).
+- **Kundli Matching** (`/matching`): Ashtakoota 36-point Guna Milan with per-koota breakdown and Manglik check. Scoring tables are in `src/lib/astro/matching.ts` if the astrologer follows a different school.
+- **Panchang** (`/panchang`): tithi, nakshatra, yoga, karana with end times, sunrise/sunset, Rahu kaal, Yamaganda, Gulika, Abhijit for any place and date.
+- **Birth place search**: ~135k towns (GeoNames via `all-the-cities`), timezone by coordinates, historical offsets (e.g. India's 1942–45 war time) from the runtime tz database. Admin can open each client's kundli from their booking.
+
 ## Not built yet
-Kundli/birth chart, matching, panchang, horoscopes (next), Hindi UI, email/WhatsApp reminders, refunds via Razorpay API (marked manually for now).
+Rashifal/horoscopes, Hindi UI, email/WhatsApp reminders, refunds via Razorpay API (marked manually for now).
 
 ## Run
 ```bash

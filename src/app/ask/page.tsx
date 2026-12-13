@@ -1,4 +1,5 @@
 import { Suspense } from "react";
+import { connection } from "next/server";
 import { redirect } from "next/navigation";
 import { currentUser } from "@/lib/auth";
 import { getSettings } from "@/components/settings";
@@ -19,6 +20,7 @@ export default function AskPage() {
 }
 
 async function AskInner() {
+  await connection();
   if (!(await currentUser())) redirect("/login?next=/ask");
   const s = await getSettings();
   return (

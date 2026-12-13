@@ -57,6 +57,22 @@ async function HomeContent() {
         </div>
       </section>
 
+      <section>
+        <h2 className="h2 mb-4">Free tools</h2>
+        <div className="grid gap-4 sm:grid-cols-3">
+          {[
+            ["/kundli", "Free Kundli", "Lagna and Navamsa charts, planets, dasha periods"],
+            ["/matching", "Kundli Matching", "36-point Guna Milan with Mangal dosha check"],
+            ["/panchang", "Panchang", "Tithi, nakshatra, Rahu kaal and muhurat for any place"],
+          ].map(([href, t, d]) => (
+            <Link key={href} href={href} className="card transition hover:border-saffron">
+              <p className="font-medium text-indigo">{t}</p>
+              <p className="mt-1 text-sm text-muted">{d}</p>
+            </Link>
+          ))}
+        </div>
+      </section>
+
       <section className="card grid gap-6 sm:grid-cols-3">
         {[
           ["1. Pick a time", "Choose a slot that suits you. Times are shown in IST."],

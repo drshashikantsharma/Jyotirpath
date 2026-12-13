@@ -1,4 +1,5 @@
 import { Suspense } from "react";
+import { connection } from "next/server";
 import Link from "next/link";
 import { redirect } from "next/navigation";
 import { currentUser } from "@/lib/auth";
@@ -27,6 +28,7 @@ export default function MePage(props: PageProps<"/me">) {
 }
 
 async function MeInner({ searchParams }: { searchParams: PageProps<"/me">["searchParams"] }) {
+  await connection();
   const user = await currentUser();
   if (!user) redirect("/login?next=/me");
   const { paid } = await searchParams;

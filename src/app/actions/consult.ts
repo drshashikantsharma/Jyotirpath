@@ -13,6 +13,9 @@ const birthSchema = z.object({
   dob: z.string().regex(/^\d{4}-\d{2}-\d{2}$/, "Date of birth is required"),
   tob: z.string().regex(/^\d{2}:\d{2}$/, "Time of birth is required (use 12:00 if unknown)"),
   place: z.string().trim().min(2, "Place of birth is required").max(120),
+  lat: z.coerce.number().min(-90).max(90),
+  lon: z.coerce.number().min(-180).max(180),
+  tz: z.string().min(3, "Choose your birth place from the list").max(64),
 });
 
 function birthFrom(form: FormData) {
@@ -21,6 +24,9 @@ function birthFrom(form: FormData) {
     dob: form.get("dob"),
     tob: form.get("tob"),
     place: form.get("place"),
+    lat: form.get("lat"),
+    lon: form.get("lon"),
+    tz: form.get("tz"),
   });
 }
 

@@ -46,7 +46,7 @@ for (let i = 1; i < 8; i++) { const d = new Date(Date.now() + 5.5 * 3600e3 + i *
 const slotsRaw = await argsAction("getSlots", "/book", ["call-30", date]);
 const slots = [...slotsRaw.matchAll(/"startUtc":"([^"]+)"/g)].map((x) => x[1]);
 log(`slots on ${date}:`, slots.length);
-const birth = { name: "Test Client", dob: "1990-05-17", tob: "06:45", place: "Jaipur, Rajasthan, India" };
+const birth = { name: "Test Client", dob: "1990-05-17", tob: "06:45", place: "Jaipur, India", lat: "26.9196", lon: "75.7878", tz: "Asia/Kolkata" };
 const bk = await stateAction("createBooking", "/book", {}, { ...birth, serviceId: "call-30", startUtc: slots[0], concern: "Career timing" });
 log("booking created →", bk.redirect);
 const bookingId = bk.redirect.split(";")[0].split("/").pop();

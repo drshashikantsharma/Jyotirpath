@@ -5,7 +5,7 @@ export type BirthDetails = {
   place: string;
   lat?: number;
   lon?: number;
-  tzOffsetMinutes?: number; // e.g. 330 for IST
+  tz?: string; // IANA zone, e.g. Asia/Kolkata
 };
 
 export type ServiceKind = "call" | "chat";
