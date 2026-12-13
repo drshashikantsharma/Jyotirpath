@@ -18,8 +18,10 @@ Vedic astrology web app built around **one astrologer**: clients book fixed-pric
 - **Client extras**: birth details prefilled from the last order, "Add to calendar" (.ics with a 30-minute alarm), reschedule/cancel requests that show up flagged in admin.
 - Mobile bottom navigation; installable as a PWA.
 
+- **Hindi / English**: every client page and tool, including astrology terms in Devanagari (signs, nakshatras, planets, tithis, yogas, karanas, koota names). Language follows the browser (Hindi if preferred) and the header switch, stored in a cookie. Dictionaries: `src/lib/i18n/en.ts` and `hi.ts`. Admin stays in English; the astrologer's bio and consultation titles have optional Hindi fields.
+
 ## Not built yet
-Hindi UI, SMS/WhatsApp reminders (needs a provider), refunds via Razorpay API (issued from the Razorpay dashboard for now), Postgres storage.
+SMS/WhatsApp reminders (needs a provider), refunds via Razorpay API (issued from the Razorpay dashboard for now), Postgres storage.
 
 ## Run
 ```bash

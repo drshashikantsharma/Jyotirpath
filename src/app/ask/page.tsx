@@ -7,13 +7,13 @@ import { read } from "@/lib/store";
 import { lastBirth } from "@/lib/birth-defaults";
 import { fmtRupees } from "@/lib/time";
 import { QuestionForm } from "./question-form";
+import { getDict } from "@/lib/i18n/server";
 
 export const metadata = { title: "Ask a question" };
 
 export default function AskPage() {
   return (
     <div className="mx-auto max-w-2xl">
-      <h1 className="h1 mb-2">Ask one question</h1>
       <Suspense fallback={<div className="h-96 animate-pulse rounded-2xl bg-line/40" />}>
         <AskInner />
       </Suspense>
@@ -27,13 +27,12 @@ async function AskInner() {
   if (!user) redirect("/login?next=/ask");
   const defaults = lastBirth(await read(), user.id);
   const s = await getSettings();
+  const { t, locale } = await getDict();
   return (
-    <>
-      <p className="mb-6 text-muted">
-        {s.astrologerName} reads your chart and writes back within {s.questionSlaHours} hours. One clear question per order. Fee:{" "}
-        {fmtRupees(s.questionPricePaise)}.
-      </p>
-      <QuestionForm price={fmtRupees(s.questionPricePaise)} defaults={defaults} />
-    </>
+    <div lang={locale}>
+      <h1 className="h1 mb-2">{t.ask.title}</h1>
+      <p className="mb-6 text-muted">{t.ask.intro(s.astrologerName, s.questionSlaHours, fmtRupees(s.questionPricePaise))}</p>
+      <QuestionForm price={fmtRupees(s.questionPricePaise)} defaults={defaults} locale={locale} />
+    </div>
   );
 }

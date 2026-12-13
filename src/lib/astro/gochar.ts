@@ -2,21 +2,10 @@ import "server-only";
 import { signOf } from "./constants";
 import { siderealPositions } from "./ephemeris";
 
-/** Classical results of the Moon's transit counted from one's natal Moon sign (house 1..12). */
-export const MOON_TRANSIT: { tone: "good" | "mixed" | "careful"; text: string }[] = [
-  { tone: "good", text: "Comfortable, emotionally open day. Good for family time and rest." },
-  { tone: "careful", text: "Watch spending and choose words carefully with family." },
-  { tone: "good", text: "Effort pays off. A good day to start tasks and take initiative." },
-  { tone: "careful", text: "Restless mood at home. Avoid arguments and long travel." },
-  { tone: "mixed", text: "Mind is busy with plans or children. Avoid speculation." },
-  { tone: "good", text: "Obstacles give way. Good for clearing debts, health routines and competition." },
-  { tone: "good", text: "Harmony with partner and friends. Good for meetings and agreements." },
-  { tone: "careful", text: "Chandrashtama: keep the day light. Avoid new ventures and risky decisions." },
-  { tone: "mixed", text: "Progress may be slow. Favourable for prayer, study and elders' advice." },
-  { tone: "good", text: "Work moves forward and effort is noticed." },
-  { tone: "good", text: "Gains and good news. Wishes are more likely to come through." },
-  { tone: "careful", text: "Expenses and tiredness. Rest well and postpone major purchases." },
-];
+/** Tone of the Moon's transit counted from one's natal Moon sign (house 1..12). Texts live in the i18n dictionaries. */
+export const MOON_TRANSIT: { tone: "good" | "mixed" | "careful" }[] = (
+  ["good", "careful", "good", "careful", "mixed", "good", "good", "careful", "mixed", "good", "good", "careful"] as const
+).map((tone) => ({ tone }));
 
 /** Moon's sidereal sign now, and when it next changes (scan in 30-min steps, then bisect). */
 export function moonSignNow(now: Date): { sign: number; until: Date } {

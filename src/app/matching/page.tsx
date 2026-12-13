@@ -4,39 +4,46 @@ import Link from "next/link";
 import { BirthFields } from "@/components/birth-fields";
 import { computeChart } from "@/lib/astro/chart";
 import { birthFromParams } from "@/lib/astro/parse";
-import { ashtakoota, verdict } from "@/lib/astro/matching";
-import { SIGNS } from "@/lib/astro/constants";
+import { ashtakoota, verdictLevel } from "@/lib/astro/matching";
+import { getDict } from "@/lib/i18n/server";
+import { label } from "@/lib/i18n/astro-labels";
 
 export const metadata = { title: "Kundli Matching" };
 
 export default function MatchingPage(props: PageProps<"/matching">) {
   return (
-    <div className="space-y-8">
-      <div>
-        <h1 className="h1">Kundli Matching</h1>
-        <p className="mt-2 text-muted">Ashtakoota Guna Milan out of 36, with a Mangal dosha check for both charts.</p>
-      </div>
-      <Suspense fallback={<div className="h-96 animate-pulse rounded-2xl bg-line/40" />}>
-        <MatchingInner searchParams={props.searchParams} />
-      </Suspense>
-    </div>
+    <Suspense fallback={<div className="h-96 animate-pulse rounded-2xl bg-line/40" />}>
+      <MatchingInner searchParams={props.searchParams} />
+    </Suspense>
   );
 }
 
 async function MatchingInner({ searchParams }: { searchParams: PageProps<"/matching">["searchParams"] }) {
   await connection();
   const sp = await searchParams;
+  const { t, locale } = await getDict();
+  const mt = t.matching;
   const bride = birthFromParams(sp, "b_");
   const groom = birthFromParams(sp, "g_");
+  const header = (
+    <div>
+      <h1 className="h1">{mt.title}</h1>
+      <p className="mt-2 text-muted">{mt.intro}</p>
+    </div>
+  );
+
   if (!bride || !groom) {
     return (
-      <form method="get" className="space-y-6">
-        <div className="grid gap-6 lg:grid-cols-2">
-          <div className="card"><BirthFields prefix="b_" legend="Bride" /></div>
-          <div className="card"><BirthFields prefix="g_" legend="Groom" /></div>
-        </div>
-        <button className="btn w-full">Match kundlis</button>
-      </form>
+      <div className="space-y-8" lang={locale}>
+        {header}
+        <form method="get" className="space-y-6">
+          <div className="grid gap-6 lg:grid-cols-2">
+            <div className="card"><BirthFields prefix="b_" legend={t.birth.bride} locale={locale} /></div>
+            <div className="card"><BirthFields prefix="g_" legend={t.birth.groom} locale={locale} /></div>
+          </div>
+          <button className="btn w-full">{mt.submit}</button>
+        </form>
+      </div>
     );
   }
 
@@ -47,7 +54,8 @@ async function MatchingInner({ searchParams }: { searchParams: PageProps<"/match
   const pct = (total / 36) * 100;
 
   return (
-    <div className="space-y-6">
+    <div className="space-y-6" lang={locale}>
+      {header}
       <div className="card grid items-center gap-6 sm:grid-cols-[auto_1fr]">
         <div className="relative mx-auto h-36 w-36">
           <svg viewBox="0 0 36 36" className="h-full w-full -rotate-90">
@@ -56,15 +64,14 @@ async function MatchingInner({ searchParams }: { searchParams: PageProps<"/match
           </svg>
           <div className="absolute inset-0 flex flex-col items-center justify-center">
             <span className="font-display text-3xl text-indigo">{total}</span>
-            <span className="text-xs text-muted">of 36</span>
+            <span className="text-xs text-muted">/ 36</span>
           </div>
         </div>
         <div>
-          <p className="font-display text-xl text-indigo">{bride.name || "Bride"} & {groom.name || "Groom"}</p>
-          <p className="mt-1">{verdict(total)}</p>
+          <p className="font-display text-xl text-indigo">{bride.name || t.birth.bride} & {groom.name || t.birth.groom}</p>
+          <p className="mt-1">{mt.verdict[verdictLevel(total)]}</p>
           <p className="mt-2 text-sm text-muted">
-            Moon signs: {SIGNS[bc.moonSign]} and {SIGNS[gc.moonSign]}. Mangal dosha: bride {manglik(bc) ? "yes" : "no"}, groom {manglik(gc) ? "yes" : "no"}
-            {manglik(bc) !== manglik(gc) ? " (mismatch; worth discussing)" : ""}.
+            {mt.moonSigns(t.signs[bc.moonSign], t.signs[gc.moonSign])} {mt.mangal(manglik(bc), manglik(gc))}
           </p>
         </div>
       </div>
@@ -72,16 +79,18 @@ async function MatchingInner({ searchParams }: { searchParams: PageProps<"/match
       <section className="card overflow-x-auto">
         <table className="w-full text-sm">
           <thead className="text-left text-muted">
-            <tr><th className="py-2">Koota</th><th>Bride</th><th>Groom</th><th>Score</th><th className="hidden sm:table-cell">Area</th></tr>
+            <tr>{mt.cols.map((h, i) => <th key={h} className={i === 0 ? "py-2" : i === 4 ? "hidden sm:table-cell" : ""}>{h}</th>)}</tr>
           </thead>
           <tbody>
             {kootas.map((k) => (
               <tr key={k.name} className="border-t border-line">
-                <td className="py-2 font-medium">{k.name}</td>
-                <td>{k.bride}</td>
-                <td>{k.groom}</td>
+                <td className="py-2 font-medium">{label(t, k.name)}</td>
+                <td>{label(t, k.bride)}</td>
+                <td>{label(t, k.groom)}</td>
                 <td className={k.score === 0 ? "text-red-700" : ""}>{k.score} / {k.max}</td>
-                <td className="hidden text-muted sm:table-cell">{k.note}</td>
+                <td className="hidden text-muted sm:table-cell">
+                  {k.dosha ? mt.bhakootDosha(k.dosha[0], k.dosha[1]) : k.name === "Nadi" && k.score === 0 ? mt.nadiDosha : mt.notes[k.name]}
+                </td>
               </tr>
             ))}
           </tbody>
@@ -89,10 +98,10 @@ async function MatchingInner({ searchParams }: { searchParams: PageProps<"/match
       </section>
 
       <div className="card flex flex-wrap items-center justify-between gap-4 bg-indigo text-white">
-        <p>Guna Milan is only the first check. Doshas can cancel out across the full charts.</p>
-        <Link href="/book" className="btn">Get the match reviewed</Link>
+        <p>{mt.cta}</p>
+        <Link href="/book" className="btn">{mt.ctaBtn}</Link>
       </div>
-      <Link href="/matching" className="text-sm text-saffron">Match another pair</Link>
+      <Link href="/matching" className="text-sm text-saffron">{mt.again}</Link>
     </div>
   );
 }

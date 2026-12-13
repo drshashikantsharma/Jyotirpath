@@ -13,6 +13,14 @@
   --font-display: var(--font-head);
 }
 
+[lang="hi"] {
+  font-family: var(--font-deva), var(--font-body), sans-serif;
+}
+[lang="hi"] .font-display,
+[lang="hi"].font-display {
+  font-family: var(--font-deva), var(--font-head), serif;
+}
+
 body {
   background: var(--color-paper);
   color: var(--color-ink);

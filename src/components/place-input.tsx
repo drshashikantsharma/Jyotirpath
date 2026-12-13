@@ -1,10 +1,12 @@
 "use client";
 import { useEffect, useRef, useState } from "react";
+import { dicts, type Locale } from "@/lib/i18n";
 
 type Place = { id: number; label: string; lat: number; lon: number; tz: string };
 
 /** Birth-place autocomplete. Writes the chosen place's coordinates and timezone into hidden inputs. */
-export function PlaceInput({ prefix = "", required = true, defaultValue }: { prefix?: string; required?: boolean; defaultValue?: { place: string; lat: string; lon: string; tz: string } }) {
+export function PlaceInput({ prefix = "", required = true, defaultValue, locale = "en" }: { prefix?: string; required?: boolean; defaultValue?: { place: string; lat: string; lon: string; tz: string }; locale?: Locale }) {
+  const t = dicts[locale].birth;
   const [text, setText] = useState(defaultValue?.place ?? "");
   const [picked, setPicked] = useState<Place | null>(
     defaultValue?.lat ? { id: 0, label: defaultValue.place, lat: Number(defaultValue.lat), lon: Number(defaultValue.lon), tz: defaultValue.tz } : null,
@@ -31,8 +33,8 @@ export function PlaceInput({ prefix = "", required = true, defaultValue }: { pre
   }, [text, picked]);
 
   useEffect(() => {
-    input.current?.setCustomValidity(required && !picked ? "Choose your birth place from the list" : "");
-  }, [picked, required]);
+    input.current?.setCustomValidity(required && !picked ? t.pickPlace : "");
+  }, [picked, required, t.pickPlace]);
 
   return (
     <div className="relative">
@@ -43,7 +45,7 @@ export function PlaceInput({ prefix = "", required = true, defaultValue }: { pre
         name={`${prefix}place`}
         value={text}
         autoComplete="off"
-        placeholder="Start typing a town or city"
+        placeholder={t.placeHint}
         required={required}
         onChange={(e) => {
           setText(e.target.value);
